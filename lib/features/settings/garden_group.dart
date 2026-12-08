@@ -54,7 +54,9 @@ class _GardenGroupState extends State<GardenGroup> {
 
   void _reload() {
     if (!mounted) return;
-    setState(() => _garden = _load());
+    setState(() {
+      _garden = _load();
+    });
     widget.onChanged?.call();
   }
 

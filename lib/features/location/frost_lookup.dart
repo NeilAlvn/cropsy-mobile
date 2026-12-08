@@ -61,9 +61,14 @@ Future<FrostLookup?> frostForDevice() async {
   var perm = await Geolocator.checkPermission();
   if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
   if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) return null;
-  final pos = await Geolocator.getCurrentPosition(
-    locationSettings: const LocationSettings(accuracy: LocationAccuracy.low),
-  );
+  final Position pos;
+  try {
+    pos = await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.low),
+    );
+  } catch (_) {
+    return null; // location switched off between the check and the fix, or timed out
+  }
   final hit = await frostForCoordinate(pos.latitude, pos.longitude);
   if (hit == null) return null;
   return FrostLookup(

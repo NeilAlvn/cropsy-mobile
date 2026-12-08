@@ -136,15 +136,19 @@ class Lifecycle {
 
   static Future<void> _at(int id, DateTime at, LocalizedText title, LocalizedText body, String lang,
       {String? payload}) async {
-    if (!at.isAfter(DateTime.now())) return;
-    await _plugin.zonedSchedule(
-      id: id,
-      title: title.pick(lang),
-      body: body.pick(lang),
-      scheduledDate: tz.TZDateTime.from(at.toUtc(), tz.UTC),
-      notificationDetails: _details,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      payload: payload,
-    );
+    // A reminder is never worth a crash: without permission iOS throws
+    // (UNError 2003), and callers sit inside onboarding and the purchase path.
+    if (!at.isAfter(DateTime.now()) || !await permitted()) return;
+    try {
+      await _plugin.zonedSchedule(
+        id: id,
+        title: title.pick(lang),
+        body: body.pick(lang),
+        scheduledDate: tz.TZDateTime.from(at.toUtc(), tz.UTC),
+        notificationDetails: _details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: payload,
+      );
+    } catch (_) {}
   }
 }
