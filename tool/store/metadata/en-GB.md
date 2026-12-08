@@ -1,9 +1,9 @@
 ## title
-Cropsy: Veg Garden Planner
+Cropsy: Veg Garden & Allotment
 ## subtitle
-Allotment & watering reminder
+Grow your own: sowing planner
 ## keywords
-harvest,tracker,journal,seed,vegetable,grow,plant,pests,herbs,sowing,calendar,diagnosis,homegrown
+harvest,tracker,journal,seed,vegetable,greenhouse,watering,reminder,herbs,calendar,homegrown,pests
 ## short
 Allotment and veg garden planner: when to sow, water and harvest, weather-aware.
 ## description

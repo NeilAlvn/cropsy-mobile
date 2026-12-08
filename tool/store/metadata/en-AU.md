@@ -3,7 +3,7 @@ Cropsy: Veggie Garden Planner
 ## subtitle
 Homegrown harvest tracker
 ## keywords
-patch,journal,watering,reminder,seed,vegetable,plant,herbs,planting,calendar,pests,grow,diagnosis
+patch,veg,watering,reminder,planting,greenhouse,tomato,homestead,growing,organic,raised,bed,starting
 ## short
 Veggie patch planner: when to sow, water and harvest, set by your own seasons.
 ## description

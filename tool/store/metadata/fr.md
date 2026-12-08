@@ -3,7 +3,7 @@ Cropsy : Planificateur potager
 ## subtitle
 Semis, récolte, légumes
 ## keywords
-jardin,plantation,jardinage,arrosage,plantes,calendrier,herbes,serre,permaculture,graines
+jardin,plantation,jardinage,arrosage,rappel,plantes,calendrier,herbes,serre,permaculture,graines
 ## short
 Planifie, sème et récolte tes légumes. Des rappels qui suivent la météo.
 ## description

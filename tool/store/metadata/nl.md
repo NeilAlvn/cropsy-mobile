@@ -3,9 +3,9 @@ Cropsy: Moestuin Planner
 ## subtitle
 Groente, kruiden & oogst
 ## keywords
-garden,tuinplanner,plantenziekte,plantenverzorging,zaaikalender,watering,reminder,balkon,zaden,tuin
+tuinplanner,plantenziekte,zaaikalender,balkon,zaden,tuin,vorst,groenten,water,geven,plan
 ## short
-Plan, zaai en oogst je eigen groente. Herinneringen die met het weer meebewegen.
+Moestuin planner: zaaikalender, vorst en water geven, afgestemd op jouw weer.
 ## description
 Kweek je eigen groente en kruiden, waar je ook woont: op de vensterbank, het balkon, in een moestuinbak of op de volkstuin. Cropsy laat zien welke gewassen bij jouw plek passen en wanneer je precies zaait, uitplant, water geeft en oogst.
 

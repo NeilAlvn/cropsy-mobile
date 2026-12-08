@@ -1,11 +1,11 @@
 ## title
 Cropsy: Veggie Garden Planner
 ## subtitle
-Watering reminder & journal
+Seed starting, harvest tracker
 ## keywords
-vegetable,seed,harvest,tracker,plant,herbs,homegrown,pests,calendar,sowing,starting,diagnosis,veg
+vegetable,veg,greenhouse,homestead,tomato,watering,reminder,journal,herbs,pests,calendar,raised,bed
 ## short
-Vegetable garden planner: when to plant, water and harvest, set by your weather.
+Veggie garden planner: seed starting, watering reminders and a harvest tracker.
 ## description
 Cropsy is a veggie garden planner for growing your own vegetables and herbs, anywhere: a windowsill, a balcony, a raised bed or a backyard plot. It is your planting calendar, garden journal, harvest tracker and watering reminder in one, and it tells you which crops fit your space and exactly when to start seeds, transplant, water and harvest them.
 

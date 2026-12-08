@@ -3,7 +3,7 @@ Cropsy: Planeador de Horta
 ## subtitle
 Sementeira, colheita e ervas
 ## keywords
-sementes,garden,planner,cultivar,jardim,plantas,pragas,tomates,rega,hortícolas
+sementes,cultivar,jardim,plantas,pragas,tomates,rega,hortícolas,legumes,agricultura,calendário
 ## short
 Planeia, semeia e colhe os teus legumes. Lembretes que seguem o tempo.
 ## description

@@ -3,7 +3,7 @@ Cropsy: Odlingsplanerare
 ## subtitle
 Köksträdgård, sådd & skörd
 ## keywords
-odla,odling,garden,planner,trädgård,växtvård,grönsaker,odlingskalender,växter,örter
+odla,odling,trädgård,växtvård,grönsaker,odlingskalender,växter,örter,skörda,frön,pallkrage,växthus
 ## short
 Planera, så och skörda dina grönsaker. Påminnelser som följer vädret.
 ## description

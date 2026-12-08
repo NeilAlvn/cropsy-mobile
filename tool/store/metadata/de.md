@@ -3,7 +3,7 @@ Cropsy: Gartenplaner
 ## subtitle
 Gemüse, Kräuter & Ernte
 ## keywords
-gemüsegarten,beetplaner,aussaatkalender,aussaat,hochbeet,saatgut,tomaten,schädlinge,garden,planner
+gemüsegarten,beetplaner,aussaatkalender,aussaat,hochbeet,saatgut,tomaten,schädlinge,gewächshaus
 ## short
 Plane, säe und ernte dein Gemüse. Erinnerungen, die mit dem Wetter mitgehen.
 ## description
