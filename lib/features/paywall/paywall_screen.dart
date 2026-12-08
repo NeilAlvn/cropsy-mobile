@@ -282,6 +282,26 @@ class _PaywallScreenState extends State<PaywallScreen> {
       _ when trial > 0 => Str.pwPriceTrial(trial, price, selected.perMonth(lang)),
       _ => Str.pwPriceYearly(price, selected.perMonth(lang)),
     };
+    if (twoCards) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _dismiss();
+        },
+        child: _trialBody(
+          context,
+          cards: cards,
+          lead: lead,
+          selected: selected,
+          exitCard: exitCard,
+          trial: trial,
+          save: save,
+          price: price,
+          disclosure: disclosure,
+          lang: lang,
+        ),
+      );
+    }
     final motion = Motion.of(context);
     // An iPhone SE or a big text setting: tighter rows, a smaller mascot.
     final compact = MediaQuery.sizeOf(context).height < 760;
@@ -495,6 +515,203 @@ class _PaywallScreenState extends State<PaywallScreen> {
     );
   }
 
+  /// The trial layout, after Nime's 2.5 paywall: the product's own photo
+  /// with the offer over it, then a sheet with how the free week runs (today,
+  /// the reminder, the day it starts charging and what), two plans and one
+  /// button. No rating pill: Cropsy has no ratings to quote yet.
+  Widget _trialBody(
+    BuildContext context, {
+    required List<PlanOffer> cards,
+    required PlanOffer lead,
+    required PlanOffer selected,
+    required PlanOffer? exitCard,
+    required int trial,
+    required int? save,
+    required String price,
+    required LocalizedText disclosure,
+    required String lang,
+  }) {
+    final purchases = _purchases;
+    final size = MediaQuery.sizeOf(context);
+    final top = MediaQuery.paddingOf(context).top;
+    final compact = size.height < 760;
+    final heroHeight = top + size.height * (compact ? 0.24 : 0.30);
+    final cardHeight = compact ? 92.0 : 100.0;
+    final title = trial > 0 ? Str.pwTrialHero(trial) : _headline;
+    final steps = <(String, String)>[
+      (
+        Str.pwStepToday.of(context),
+        (_cropNames.isNotEmpty ? Str.pwBenefitCrops(_cropNames) : Str.pwStepTodayBody).of(context),
+      ),
+      if (_canRemind && trial > 2) (Str.pwStepDay(trial - 2).of(context), Str.pwStepReminderBody.of(context)),
+      (Str.pwStepDay(trial).of(context), Str.pwStepChargeBody(price).of(context)),
+    ];
+
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      body: Stack(children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: heroHeight + 32,
+          child: Stack(fit: StackFit.expand, children: [
+            Image.asset('assets/onboarding/welcome.jpg', fit: BoxFit.cover, alignment: const Alignment(0, 0.4)),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.black.withValues(alpha: 0.10), Colors.black.withValues(alpha: 0.55)],
+                ),
+              ),
+            ),
+          ]),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: heroHeight,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(28, top, 28, compact ? 16 : 24),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Text(
+                title.of(context),
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                style: AppText.title(context, color: Colors.white).copyWith(
+                  fontSize: compact ? 26 : 30,
+                  height: 1.12,
+                  fontWeight: FontWeight.w800,
+                  shadows: const [Shadow(color: Colors.black38, blurRadius: 12)],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (!_hard)
+          Positioned(
+            top: top + 8,
+            right: 16,
+            // Visible from the first frame: a close that fades in later reads
+            // as a trap, and review flags it.
+            child: Material(
+              color: Colors.white.withValues(alpha: 0.9),
+              shape: const CircleBorder(),
+              child: IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                icon: Icon(PhosphorIcons.x, color: AppColors.ink, size: 20),
+                onPressed: _dismiss,
+              ),
+            ),
+          ),
+        Positioned(
+          top: heroHeight,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: CustomScrollView(slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(22, compact ? 18 : 24, 22, 0),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      if (trial > 0) ...[
+                        Text(Str.pwHowTrialWorks.of(context), style: AppText.heading(context)),
+                        SizedBox(height: compact ? 12 : 16),
+                        _Timeline(steps: steps, compact: compact),
+                      ] else
+                        _Benefits(
+                          lines: [
+                            for (final t in paywallBenefits(
+                              crops: _cropNames,
+                              pains: _pains,
+                              ios: Platform.isIOS,
+                              fallback: [
+                                for (final (t, free) in _rows(RepositoryScope.of(context).regionName))
+                                  if (!free) t,
+                              ],
+                            ))
+                              t.of(context),
+                          ],
+                          compact: compact,
+                        ),
+                      const Spacer(),
+                      // Room for the save badge on yearly's top edge.
+                      SizedBox(height: compact ? 22 : 26),
+                      SizedBox(
+                        height: cardHeight,
+                        child: Row(children: [
+                          for (final o in cards)
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 5),
+                                child: _PlanCard(
+                                  offer: o,
+                                  selected: o == selected,
+                                  height: cardHeight,
+                                  compact: compact,
+                                  name: o == exitCard ? Str.pwFirstYear : null,
+                                  badge: o.plan == Plan.yearly && o != exitCard && save != null ? Str.pwSave(save) : null,
+                                  onTap: () {
+                                    if (o.plan == selected.plan) return;
+                                    setState(() => _plan = o.plan);
+                                    Analytics.capture('paywall_plan_selected', properties: {'plan': o.plan.name});
+                                  },
+                                ),
+                              ),
+                            ),
+                        ]),
+                      ),
+                      SizedBox(height: compact ? 14 : 18),
+                      _Pulse(
+                        child: PrimaryButton(
+                          label: _busy
+                              ? Str.oneMoment.of(context)
+                              : (selected == exitCard
+                                      ? Str.pwExitCta
+                                      : trial > 0
+                                          ? Str.pwCtaTrial(trial)
+                                          : Str.pwCtaPlan(selected.plan.name, price))
+                                  .of(context),
+                          // Fallback prices are not buyable outside the eurozone.
+                          onPressed: _busy || (selected.isFallback && !AppRegion.euro) ? null : () => _buy(selected),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      // App Review 3.1.2: renewal terms beside the button.
+                      Text(
+                        disclosure.of(context),
+                        style: AppText.caption(context).copyWith(fontSize: 11.5, height: 1.3),
+                        textAlign: TextAlign.center,
+                      ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          _link(context, Str.restorePurchases.of(context), purchases?.configured == true ? _restore : null),
+                          ..._legalLinks(context, lang),
+                        ]),
+                      ),
+                    ]),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
 }
 
 String get _storeName => Platform.isIOS ? 'App Store' : 'Google Play';
@@ -600,6 +817,60 @@ class _CompareTable extends StatelessWidget {
         ]),
       ]),
     );
+  }
+}
+
+/// How the free week runs, as numbered steps joined by a line. The first is
+/// filled: it is the one happening now.
+class _Timeline extends StatelessWidget {
+  const _Timeline({required this.steps, required this.compact});
+
+  final List<(String, String)> steps;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      for (final (i, (day, what)) in steps.indexed)
+        ArriveIn(
+          index: i,
+          child: IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SizedBox(
+                width: 30,
+                child: Column(children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i == 0 ? AppColors.accent : AppColors.accentSoft,
+                    ),
+                    child: Text(
+                      '${i + 1}',
+                      style: AppText.label(context, color: i == 0 ? AppColors.onAccent : AppColors.onAccentSoft),
+                    ),
+                  ),
+                  if (i < steps.length - 1)
+                    Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 3), color: AppColors.hairline)),
+                ]),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(top: 4, bottom: i < steps.length - 1 ? (compact ? 10 : 16) : 0),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(day, style: AppText.label(context)),
+                    const SizedBox(height: 2),
+                    Text(what, style: AppText.caption(context).copyWith(fontSize: 13.5, height: 1.3)),
+                  ]),
+                ),
+              ),
+            ]),
+          ),
+        ),
+    ]);
   }
 }
 

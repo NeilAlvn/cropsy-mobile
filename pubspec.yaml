@@ -21,7 +21,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # 8, so the build number was set outside the repo and never came back. A
 # build made from here would have been refused by both stores as a duplicate
 # or lower build.
-version: 1.2.2+11
+version: 1.2.2+12
 
 environment:
   sdk: ^3.12.2

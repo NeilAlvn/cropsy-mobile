@@ -3202,6 +3202,57 @@ abstract final class Str {
   );
   /// "tomato, pepper and basil": the person's own crops, lowercased mid-
   /// sentence except in German, where nouns keep their capital.
+  // ── trial paywall (hero, timeline) ───────────────────────────────────
+  static LocalizedText pwTrialHero(int days) => LocalizedText(
+    nl: 'Probeer Cropsy Premium $days dagen gratis',
+    en: 'Try Cropsy Premium free for $days days',
+    de: 'Teste Cropsy Premium $days Tage gratis',
+    fr: 'Essaie Cropsy Premium $days jours gratuitement',
+    sv: 'Prova Cropsy Premium gratis i $days dagar',
+    pt: 'Experimenta o Cropsy Premium $days dias grátis',
+  );
+  static const pwHowTrialWorks = LocalizedText(
+    nl: 'Zo werkt je gratis proefperiode',
+    en: 'How your free trial works',
+    de: 'So funktioniert dein Gratis-Test',
+    fr: 'Comment fonctionne ton essai gratuit',
+    sv: 'Så fungerar din gratisperiod',
+    pt: 'Como funciona o teu período grátis',
+  );
+  static const pwStepToday = LocalizedText(
+    nl: 'Vandaag', en: 'Today', de: 'Heute', fr: "Aujourd'hui", sv: 'I dag', pt: 'Hoje',
+  );
+  static const pwStepTodayBody = LocalizedText(
+    nl: 'Je volledige seizoensplan gaat open',
+    en: 'Your full season plan unlocks',
+    de: 'Dein ganzer Saisonplan wird freigeschaltet',
+    fr: 'Ton plan de saison complet se débloque',
+    sv: 'Hela din säsongsplan låses upp',
+    pt: 'O teu plano de época completo fica disponível',
+  );
+  static LocalizedText pwStepDay(int day) => LocalizedText(
+    nl: 'Dag $day', en: 'Day $day', de: 'Tag $day', fr: 'Jour $day', sv: 'Dag $day', pt: 'Dia $day',
+  );
+  static const pwStepReminderBody = LocalizedText(
+    nl: 'We sturen je een herinnering',
+    en: 'We send you a reminder',
+    de: 'Wir schicken dir eine Erinnerung',
+    fr: "On t'envoie un rappel",
+    sv: 'Vi skickar en påminnelse',
+    pt: 'Enviamos-te um lembrete',
+  );
+  static LocalizedText pwStepChargeBody(String billed) => LocalizedText(
+    nl: '$billed/jaar gaat in, opzeggen kan tot dan',
+    en: '$billed/year starts, cancel any time before',
+    de: '$billed/Jahr beginnt, vorher jederzeit kündbar',
+    fr: "$billed/an commence, résiliable avant à tout moment",
+    sv: '$billed/år börjar, avsluta när som helst innan',
+    pt: '$billed/ano começa, cancela quando quiseres antes',
+  );
+  static LocalizedText pwSave(int pct) => LocalizedText(
+    nl: 'Bespaar $pct%', en: 'Save $pct%', de: '$pct % sparen', fr: 'Économise $pct %', sv: 'Spara $pct %', pt: 'Poupa $pct%',
+  );
+
   static LocalizedText pwBenefitCrops(List<LocalizedText> crops) {
     String list(String lang, String and) {
       final names = [for (final c in crops) lang == 'de' ? c.pick(lang) : c.pick(lang).toLowerCase()];
