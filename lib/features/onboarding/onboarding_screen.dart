@@ -1,7 +1,7 @@
 /// Onboarding, PRD §5.1 (1.1–1.9), reworked trial-first.
 ///
-/// hero → two promises, each shown with a real piece of the app → mascot
-/// hello with the trust line → location (postcode fallback) → space → size and
+/// hero → mascot hello with the trust line (and the analytics ask, so the
+/// funnel below it can be measured) → location (postcode fallback) → space → size and
 /// sun → experience → what you want to eat and why → three "does this sound
 /// like you?" cards → crops, ordered by those answers → the plan being built,
 /// line by line from the answers → the plan, with the rest of the season shown
@@ -28,7 +28,6 @@ import 'package:flutter/material.dart';
 import '../../analytics/analytics.dart';
 import '../../data/crop_derived.dart';
 import '../../data/frost_presets.dart';
-import '../../data/sample_week.dart';
 import '../../data/seed.dart';
 import '../../db/database.dart';
 import '../../design/colors.dart';
@@ -40,22 +39,20 @@ import '../../design/mascot.dart';
 import '../../design/motion.dart';
 import '../../design/typography.dart';
 import '../garden/log_node_flow.dart' show formatDay, nodeKindLine;
-import '../grow/planting_calendar_bar.dart';
 import '../../l10n/app_lang.dart';
 import '../../l10n/strings.dart';
 import '../../l10n/region.dart';
 import '../../l10n/date_fmt.dart';
 import '../../l10n/units.dart';
 import '../../notifications/reminders.dart';
-import '../../timing/dates.dart';
 import '../../timing/engine.dart' show nextStart;
 import '../../timing/types.dart';
-import '../../timing/weather_adjust.dart' show Adjustment, AdjustAction;
 import '../location/frost_lookup.dart';
 import '../location/place_search.dart';
 import '../location/saved_location.dart';
 import '../paywall/paywall_screen.dart';
 import '../repository_scope.dart';
+import '../app_shell.dart' show askAnalyticsConsentOnce;
 import '../settings/settings_screen.dart';
 import 'hero_page.dart';
 import 'steps.dart';
@@ -73,15 +70,15 @@ GardenKind gardenKindFor({required Set<String> spaces, required int sizeBucket})
 }
 
 /// How far through the questions a page is, for the bar. The hero, the
-/// promises, the hello, the loader, the payoff and the reminders ask are not
+/// hello, the loader, the payoff and the reminders ask are not
 /// questions and get no bar.
 double onboardingProgress(int page) => (page - _firstQuestion + 1) / _questionCount;
 
-/// Hero, two promises, hello, nine questions (three of them the statement
+/// Hero, hello, nine questions (three of them the statement
 /// cards), the plan loader, the plan, the reminders ask.
-const int onboardingPageCount = 16;
+const int onboardingPageCount = 14;
 const int _questionCount = 9;
-const int _firstQuestion = 4;
+const int _firstQuestion = 2;
 
 /// The crops step's grid, in the order it is shown. That order is also which
 /// picks grow first when there are more than the free garden takes.
@@ -227,7 +224,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     Analytics.capture('onboarding_step_viewed', properties: {'step': 0});
   }
 
-  static const _locationPage = _firstQuestion; // after the hero, promises and hello
+  static const _locationPage = _firstQuestion; // after the hero and hello
   static const _planPage = onboardingPageCount - 2;
   static const _pageDuration = Duration(milliseconds: 380);
   static const _pageCurve = Curves.easeInOutCubic;
@@ -462,24 +459,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
       ),
 
-      // ── what the app does, each shown with a real piece of it ───────────
-      StepFrame(
-        pose: MascotPose.rain,
-        title: Str.promiseWeatherTitle,
-        subtitle: Str.promiseWeatherBody,
-        onBack: _prev,
-        onNext: _next,
-        body: const _WeatherPromise(),
-      ),
-      StepFrame(
-        pose: MascotPose.holdingSeedling,
-        title: Str.promiseSeasonTitle,
-        subtitle: Str.promiseSeasonBody,
-        onBack: _prev,
-        onNext: _next,
-        body: const _SeasonPromise(),
-      ),
-
       // ── who is asking, and why the dates can be trusted ─────────────────
       StepFrame(
         pose: MascotPose.wave,
@@ -487,7 +466,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         subtitle: Str.getToKnowBody,
         onBack: _prev,
         onSkip: _skip,
-        onNext: _next,
+        onNext: () async {
+          await askAnalyticsConsentOnce(context);
+          if (mounted) _next();
+        },
         body: MascotNote(text: Str.datesCheckedTitle),
       ),
 
@@ -496,7 +478,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         pose: MascotPose.pointing,
         title: Str.whereDoYouGrow,
         subtitle: Str.frostBackbone(distanceKm(1)),
-        progress: onboardingProgress(4),
+        progress: onboardingProgress(2),
         onBack: _prev,
         onNext: () {
           if (_lookup == null && !usesNlBePresets(RepositoryScope.of(context).effectiveCountry)) {
@@ -525,7 +507,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         pose: MascotPose.thinking,
         title: Str.whatSpace,
         subtitle: Str.pickAllThatApply,
-        progress: onboardingProgress(5),
+        progress: onboardingProgress(3),
         enabled: _spaces.isNotEmpty,
         onBack: _prev,
         onNext: _next,
@@ -547,7 +529,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         pose: MascotPose.idle,
         title: Str.howMuchSpace,
         subtitle: Str.howMuchSpaceSub,
-        progress: onboardingProgress(6),
+        progress: onboardingProgress(4),
         onBack: _prev,
         onNext: _next,
         body: Column(
@@ -586,7 +568,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         pose: MascotPose.holdingSeedling,
         title: Str.grownBefore,
         subtitle: Str.grownBeforeSub,
-        progress: onboardingProgress(7),
+        progress: onboardingProgress(5),
         onBack: _prev,
         onNext: _next,
         body: Column(
@@ -617,7 +599,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         pose: MascotPose.thinking,
         title: Str.whatDoYouEat,
         subtitle: Str.pickAllThatApply,
-        progress: onboardingProgress(8),
+        progress: onboardingProgress(6),
         enabled: _foods.isNotEmpty,
         onBack: _prev,
         onNext: () {
@@ -670,7 +652,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         StepFrame(
           pose: pose,
           title: Str.painTitle,
-          progress: onboardingProgress(9 + i),
+          progress: onboardingProgress(7 + i),
           onBack: _prev,
           body: _PainCard(statement: statement, icon: icon),
           actions: Row(
@@ -696,7 +678,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         pose: MascotPose.watering,
         title: Str.whatWillYouGrow,
         subtitle: Str.pickAFewToStart,
-        progress: onboardingProgress(12),
+        progress: onboardingProgress(10),
         buttonLabel: Str.buildMyPlan.of(context),
         enabled: _picked.isNotEmpty,
         onBack: _prev,
@@ -1005,92 +987,6 @@ class _PainCard extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// The first promise's proof: the week ahead as the app draws it, and the two
-/// things the weather does to a watering. The days come from the sample
-/// forecast and carry no temperatures, because those would be numbers about a
-/// week that is not the reader's.
-class _WeatherPromise extends StatelessWidget {
-  const _WeatherPromise();
-
-  @override
-  Widget build(BuildContext context) {
-    final today = RepositoryScope.of(context).today;
-    // The sample starts three days back; the strip starts today.
-    final days = sampleObservations(today).skip(3).take(7);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.tile,
-        borderRadius: BorderRadius.circular(Neo.radius),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              for (final d in days)
-                Expanded(
-                  child: Column(
-                    children: [
-                      Text(
-                        weekdayShort(parseIso(d.date)),
-                        style: AppText.caption(context, color: AppColors.inkMuted),
-                        maxLines: 1,
-                      ),
-                      const SizedBox(height: 6),
-                      d.precipMm >= 5
-                          ? Icon(PhosphorIcons.cloudRain, size: 20, color: AppColors.rain)
-                          : d.tempMaxC >= 28
-                          ? Icon(PhosphorIcons.sun, size: 20, color: AppColors.heat)
-                          : Icon(PhosphorIcons.cloudSun, size: 20, color: AppColors.inkMuted),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final a in [AdjustAction.skip, AdjustAction.bringForward])
-                WeatherHintBadge(Adjustment(taskId: '', action: a, reason: Str.empty)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The second promise's proof: the crop page's own calendar bar for a tomato,
-/// from the engine, so it is the real thing rather than a picture of it.
-class _SeasonPromise extends StatelessWidget {
-  const _SeasonPromise();
-
-  @override
-  Widget build(BuildContext context) {
-    final repo = RepositoryScope.of(context);
-    final crop = repo.cropBySlug('tomato');
-    if (crop == null) return MascotNote(text: Str.promiseSeasonBody);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.tile,
-        borderRadius: BorderRadius.circular(Neo.radius),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(crop.names.of(context), style: AppText.label(context)),
-          const SizedBox(height: 10),
-          PlantingCalendarBar(crop: crop, frost: repo.frost, today: repo.today),
-        ],
-      ),
-    );
-  }
 }
 
 /// "Creating your growing plan": the answers come back as a checklist that

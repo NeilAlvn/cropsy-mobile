@@ -21,13 +21,13 @@ void main() {
   });
 
   test('the bar fills across the nine questions and no further', () {
-    // The first question (location) is page 4; the last (crops) is page 12,
-    // with the three statement cards on 9 to 11.
-    expect(onboardingProgress(4), closeTo(1 / 9, 1e-9));
-    expect(onboardingProgress(12), 1);
-    // Hero, promises, hello, the loader, the payoff and the reminders ask sit
+    // The first question (location) is page 2; the last (crops) is page 10,
+    // with the three statement cards on 7 to 9.
+    expect(onboardingProgress(2), closeTo(1 / 9, 1e-9));
+    expect(onboardingProgress(10), 1);
+    // Hero, hello, the loader, the payoff and the reminders ask sit
     // outside the range, which is why they pass no progress at all.
-    expect(onboardingPageCount, 16);
+    expect(onboardingPageCount, 14);
   });
 
   group('the crops grid follows the answers', () {

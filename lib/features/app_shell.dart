@@ -99,31 +99,7 @@ class _AppShellState extends State<AppShell> {
     await auth.changePassword(next);
   }
 
-  Future<void> _askConsentOnce() async {
-    final repo = RepositoryScope.of(context);
-    if (await repo.meta(Analytics.metaKey) != null) return;
-    if (!mounted) return;
-    final yes = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(Str.analyticsAskTitle.of(context)),
-            content: Text(Str.analyticsAskBody.of(context)),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(Str.analyticsAskNo.of(context)),
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: Text(Str.analyticsAskYes.of(context)),
-              ),
-            ],
-          ),
-        ) ??
-        false;
-    await repo.setMeta(Analytics.metaKey, yes ? 'yes' : 'no');
-    await Analytics.setConsent(yes);
-  }
+  Future<void> _askConsentOnce() => askAnalyticsConsentOnce(context);
 
   // Not const: a const child is not rebuilt when its parent is, and these
   // screens read colour tokens at build time.
@@ -320,3 +296,33 @@ class _SeasonTab extends StatelessWidget {
         ),
       );
 }
+
+/// The analytics ask, once per install. Onboarding asks it on the hello
+/// screen so the funnel after it is measured; the shell asks again only if
+/// that was skipped (the reinstall/sign-in path).
+Future<void> askAnalyticsConsentOnce(BuildContext context) async {
+  final repo = RepositoryScope.of(context);
+  if (await repo.meta(Analytics.metaKey) != null) return;
+  if (!context.mounted) return;
+  final yes = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(Str.analyticsAskTitle.of(context)),
+          content: Text(Str.analyticsAskBody.of(context)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(Str.analyticsAskNo.of(context)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(Str.analyticsAskYes.of(context)),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+  await repo.setMeta(Analytics.metaKey, yes ? 'yes' : 'no');
+  await Analytics.setConsent(yes);
+}
+
