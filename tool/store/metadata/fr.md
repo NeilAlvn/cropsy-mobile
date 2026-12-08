@@ -38,7 +38,7 @@ Conditions d'utilisation: https://www.cropsyapp.com/fr/terms
 CLUF standard d'Apple: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Politique de confidentialité: https://www.cropsyapp.com/fr/privacy
 ## whats_new
-Cropsy fonctionne désormais partout où tu cultives.
-- Tes propres dates de gel, où que tu sois : cherche une ville, ou utilise ta position.
-- Fenêtres de semis adaptées à la chaleur, et semis d'automne pour les cultures de saison fraîche.
-- Corrections : les dates de récolte comptent désormais à partir de la mise en place, et ton lieu est conservé après un redémarrage.
+Un démarrage plus rapide et des rappels plus fiables.
+- Moins d'écrans avant que ton plan soit prêt.
+- Les rappels n'échouent plus quand les notifications sont désactivées.
+- « Utiliser ma position » ne bloque plus si la localisation se coupe.

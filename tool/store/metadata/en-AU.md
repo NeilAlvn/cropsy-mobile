@@ -38,8 +38,7 @@ Terms of Use: https://www.cropsyapp.com/en/terms
 Apple's standard EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://www.cropsyapp.com/en/privacy
 ## whats_new
-Cropsy now works wherever you grow.
-- Your own frost dates, anywhere: search any town, or use your location.
-- Southern hemisphere seasons for Australia and New Zealand.
-- Heat-aware sowing windows, plus autumn sowings for cool crops.
-- Fixes: harvest dates now count from planting out, and your place stays put after a restart.
+A quicker start and steadier reminders.
+- Fewer screens before your plan is ready.
+- Reminders no longer fail when notifications are off.
+- Using your location no longer hangs when location services drop out.

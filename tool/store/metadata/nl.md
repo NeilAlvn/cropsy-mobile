@@ -38,7 +38,7 @@ Gebruiksvoorwaarden: https://www.cropsyapp.com/nl/terms
 Standaard-EULA van Apple: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacybeleid: https://www.cropsyapp.com/nl/privacy
 ## whats_new
-Cropsy werkt nu overal waar je teelt.
-- Je eigen vorstdata, waar je ook woont: zoek op plaats of postcode, of gebruik je locatie.
-- Hittebewuste zaaiperiodes, plus herfstzaaiingen voor koele gewassen.
-- Verbeteringen: oogstdata tellen nu vanaf het uitplanten, en je plaats blijft bewaard na een herstart.
+Sneller van start en betrouwbaardere herinneringen.
+- Minder schermen voordat je plan klaar is.
+- Herinneringen gaan niet meer mis als meldingen uit staan.
+- 'Gebruik mijn locatie' blijft niet meer hangen als locatie wegvalt.
